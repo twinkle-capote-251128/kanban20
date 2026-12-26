@@ -19,6 +19,8 @@ A single-page Kanban board for tracking IT projects, built as a demo for a **fic
 - Add Task form with client-side validation and inline errors.
 - **Immersive neon UI throughout:** a dark, retro-futuristic theme (neon cyan, magenta, purple, lime and amber) shared by the dashboard, board, cards, modal and toasts. Each column has its own glow colour, and cards glow in their priority colour.
 - **Mission-control dashboard:** an immersive, gaming-style HUD (neon on dark) above the board. It has a completion ring and six big KPI boxes (Total, Backlog, In progress, Blocked, Done, Overdue) that count up and update live as cards move, plus two tabs: **Timeline** (tasks by due date with a TODAY marker and overdue highlights) and **Status** (status mix, open tasks by priority, project progress).
+- **IT assistant chatbot:** a bottom-right widget opens a text chat that answers questions about the board, how-tos and the IT meeting. It is a local retrieval (BM25) bot with cited sources, with no LLM and no network calls. Clicking the widget speaks a short greeting (mute toggle included).
+- **IT meeting reminder:** after 10 seconds on the page, a friendly dialog announces next Wednesday's IT meeting (Room 888, attendance mandatory).
 - Filter by project, assignee or priority.
 - Eight seed tasks, with due dates relative to today.
 - Accessible: semantic HTML, labelled inputs, focus rings and a polite live region for toasts.

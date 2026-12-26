@@ -25,6 +25,20 @@ Between the header and the filter bar sits a dark neon "mission control" section
 - Motion lives in `@media (prefers-reduced-motion: no-preference)`, and `REDUCED_MOTION` makes `animateNumber()` set the final value at once.
 - A "NEON//VAULT" gaming landing-page experiment was tried and rejected because it replaced the whole site. Don't redo that.
 
+## IT-meeting reminder dialog and its hook
+
+After a visitor has spent 10 seconds on the page (tab visible), a cute native `<dialog id="meetingDialog">` announces the next IT meeting: next Wednesday (the date is computed), `MEETING_NOTICE.time` (currently "10am"), Room 888, "Attendance is mandatory". Config is the `MEETING_NOTICE` constant at the top of the script; logic is `initMeetingReminder()`, called from `init()`. It opens once per page load, waits if another dialog is open, uses `textContent` only, and (like all motion) animates only when reduced motion is not requested. The requested time was written as "0am", assumed to mean 10am; change `time` if that is wrong.
+
+Claude Code hooks can't observe website visitors, so the visit-time behaviour lives in `index.html`. The real hook is a guard rail: `.claude/settings.json` runs `.claude/hooks/verify-meeting-notice.ps1` after every Edit/Write/MultiEdit; it exits 2 with a message if `index.html` loses the dialog, the 10-second delay, room 888, the "Attendance is mandatory" text or the close button, so the edit gets fixed. If you change the notice on purpose, update the hook's checks too.
+
+## IT assistant chatbot (RAG) and its hook
+
+A fixed bottom-right widget (`#chatWidget`) opens a text chat panel (`#chatPanel`). It is a local retrieval chatbot with no LLM and no network: `chatCorpus()` rebuilds the documents on every question (static how-to notes, the IT-meeting notice, live board aggregates, one doc per task), `chatSearch()` ranks them with BM25, and `chatAnswer()` returns the top doc(s) as extractive text with a "Sources:" line. Aggregate docs (`kind: "sum"`) are indexed on a short `index` string, not their long text, and get a 1.25x score boost, so "what is overdue?" returns the live list rather than a generic note. All code sits between `// BEGIN IT-ASSISTANT` and `// END IT-ASSISTANT`; messages are written with `textContent` only.
+
+Clicking the widget to open the panel speaks "Hi, I am your IT assistant. How can I help you?" (`CHAT_GREETING_SPEECH`, via `speechSynthesis`). Speech needs a user gesture, so nothing is spoken on page load; the panel has a mute toggle, and closing cancels speech.
+
+Guard hook: `.claude/hooks/verify-chatbot.ps1` (registered in `.claude/settings.json` next to the meeting hook) exits 2 if the widget, panel, markers, greeting text or click-to-speak call disappear, or if the IT-ASSISTANT block gains `fetch`/XHR/WebSocket/beacon, storage APIs or `innerHTML`-style sinks. Change the greeting on purpose → update the hook too.
+
 ## Architecture
 
 All state lives in one object, `state = {tasks, filters, ui, counter}`. `ui` holds transient interaction state (`movingId`, `deletingId`, `focus`).
