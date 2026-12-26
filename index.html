@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IT PMO – Project Board (Demo)</title>
+<meta name="claude:search" content="A Kanban board for tracking IT projects, with Backlog, In Progress, Blocked and Done columns. You can drag cards between columns, add and delete tasks, and filter by project, assignee or priority. Blue corporate styling. Also known as a project tracker or task board. Data is kept in memory only and resets on refresh.">
+
+<style>
+/* ===== Design tokens ===== */
+:root {
+  --blue-900:#0b2447; --blue-700:#13498f; --blue-600:#1a5fb4; --blue-100:#e3edf9; --blue-50:#f2f7fc;
+  --ink:#16202e; --ink-soft:#4a5a6f; --line:#cfd9e6; --surface:#ffffff; --bg:#eef2f7;
+  --red:#c62828; --red-bg:#fdeaea; --amber:#d98200; --amber-bg:#fff3dc; --grey:#8190a3; --green:#1b7a3e; --green-bg:#e4f5ea;
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px;
+  --radius:8px;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin:0; font-family:var(--font); color:var(--ink); background:var(--bg); font-size:14px; line-height:1.4; }
+:focus-visible { outline:3px solid #ffb703; outline-offset:2px; }
+button, select, input, textarea { font:inherit; color:inherit; }
+button { cursor:pointer; }
+
+/* ===== Header ===== */
+.app-header { background:var(--blue-900); color:#fff; padding:var(--sp-3) var(--sp-5); display:flex; flex-wrap:wrap; gap:var(--sp-4); align-items:center; justify-content:space-between; }
+.wordmark { font-size:20px; font-weight:700; letter-spacing:.08em; margin:0; }
+.wordmark span { font-weight:400; opacity:.8; letter-spacing:normal; font-size:14px; margin-left:var(--sp-2); }
+.summary { display:flex; flex-wrap:wrap; gap:var(--sp-2); list-style:none; margin:0; padding:0; }
+.summary li { background:rgba(255,255,255,.12); border-radius:var(--radius); padding:var(--sp-1) var(--sp-3); font-size:13px; }
+.summary b { font-size:16px; margin-right:var(--sp-1); }
+.summary .warn { background:var(--red); }
+.btn { border:1px solid transparent; border-radius:6px; padding:8px 14px; font-weight:600; }
+.btn-primary { background:var(--blue-600); color:#fff; }
+.btn-primary:hover { background:var(--blue-700); }
+.btn-primary:disabled { opacity:.65; cursor:wait; }
+.btn-ghost { background:#fff; border-color:var(--line); color:var(--ink); }
+.app-header .btn-primary { background:#fff; color:var(--blue-900); }
+
+/* ===== Filters ===== */
+.filters { display:flex; flex-wrap:wrap; gap:var(--sp-3); align-items:end; padding:var(--sp-3) var(--sp-5); background:var(--surface); border-bottom:1px solid var(--line); }
+.filters label { display:flex; flex-direction:column; font-size:12px; font-weight:600; color:var(--ink-soft); gap:var(--sp-1); }
+.filters select, .filters input { padding:6px 8px; border:1px solid var(--line); border-radius:6px; background:#fff; min-width:160px; }
+.note { margin-left:auto; font-size:12px; color:var(--ink-soft); }
+
+/* ===== Board ===== */
+.board { display:flex; gap:var(--sp-4); padding:var(--sp-5); align-items:flex-start; }
+.column { flex:1 1 0; min-width:0; background:var(--blue-100); border:2px solid transparent; border-radius:var(--radius); padding:var(--sp-3); min-height:200px; }
+.column.drop-target { border-color:var(--blue-600); background:#cfe0f5; border-style:dashed; }
+.column-head { display:flex; justify-content:space-between; align-items:center; margin:0 0 var(--sp-3); }
+.column-head h2 { font-size:15px; margin:0; color:var(--blue-900); }
+.badge { background:var(--blue-700); color:#fff; border-radius:999px; padding:1px 10px; font-size:12px; font-weight:700; }
+.cards { display:flex; flex-direction:column; gap:var(--sp-3); min-height:60px; }
+.empty { color:var(--ink-soft); font-style:italic; font-size:12px; text-align:center; padding:var(--sp-4) 0; }
+
+.card { background:var(--surface); border-radius:var(--radius); border-left:6px solid var(--grey); padding:var(--sp-3); box-shadow:0 1px 3px rgba(11,36,71,.15); cursor:grab; position:relative; }
+.card.dragging { opacity:.45; }
+.card.p-critical { border-left-color:var(--red); }
+.card.p-high { border-left-color:var(--amber); }
+.card.p-medium { border-left-color:var(--blue-600); }
+.card.p-low { border-left-color:var(--grey); }
+.card-top { display:flex; justify-content:space-between; align-items:center; gap:var(--sp-2); }
+.card-id { font-size:11px; font-weight:700; color:var(--ink-soft); font-family:ui-monospace, Consolas, monospace; }
+.card-title { margin:var(--sp-1) 0 var(--sp-2); font-size:14px; font-weight:600; overflow-wrap:anywhere; }
+.card-meta { font-size:12px; color:var(--ink-soft); margin:2px 0; overflow-wrap:anywhere; }
+.row { display:flex; flex-wrap:wrap; gap:var(--sp-2); align-items:center; margin-top:var(--sp-2); }
+.pill, .tag, .overdue { font-size:11px; font-weight:700; border-radius:999px; padding:2px 8px; }
+.pill-critical { background:var(--red-bg); color:var(--red); }
+.pill-high { background:var(--amber-bg); color:#8a5200; }
+.pill-medium { background:var(--blue-100); color:var(--blue-700); }
+.pill-low { background:#e8ecf1; color:#4f5d70; }
+.tag { background:var(--blue-50); border:1px solid var(--line); color:var(--blue-900); font-weight:600; }
+.overdue { background:var(--red-bg); color:var(--red); border:1px solid var(--red); }
+.card-actions { display:flex; gap:var(--sp-2); align-items:center; margin-top:var(--sp-3); flex-wrap:wrap; }
+.card-actions .btn { padding:3px 10px; font-size:12px; }
+.del { background:none; border:none; font-size:20px; line-height:1; color:var(--ink-soft); padding:0 var(--sp-1); border-radius:4px; }
+.del:hover { color:var(--red); }
+.confirm { display:flex; gap:var(--sp-2); align-items:center; font-size:12px; font-weight:600; color:var(--red); }
+.confirm .btn { padding:2px 10px; }
+.btn-danger { background:var(--red); color:#fff; }
+.move-select { padding:3px 6px; border:1px solid var(--line); border-radius:6px; font-size:12px; }
+
+@media (max-width:767px) {
+  .board { flex-direction:column; padding:var(--sp-3); align-items:stretch; }
+  .filters, .app-header { padding-left:var(--sp-3); padding-right:var(--sp-3); }
+  .note { margin-left:0; }
+}
+
+/* ===== Modal ===== */
+dialog { border:none; border-radius:var(--radius); padding:0; width:min(560px, 94vw); max-height:92vh; box-shadow:0 10px 40px rgba(0,0,0,.35); }
+dialog::backdrop { background:rgba(11,36,71,.55); }
+.modal-head { display:flex; justify-content:space-between; align-items:center; background:var(--blue-900); color:#fff; padding:var(--sp-3) var(--sp-4); }
+.modal-head h2 { margin:0; font-size:16px; }
+.modal-head button { background:none; border:none; color:#fff; font-size:22px; }
+form { padding:var(--sp-4); display:grid; gap:var(--sp-3); grid-template-columns:1fr 1fr; }
+.field { display:flex; flex-direction:column; gap:var(--sp-1); }
+.field.full { grid-column:1 / -1; }
+.field label { font-weight:600; font-size:13px; }
+.field input, .field select, .field textarea { padding:8px; border:1px solid var(--line); border-radius:6px; background:#fff; width:100%; }
+.field textarea { min-height:70px; resize:vertical; }
+.field.invalid input, .field.invalid select, .field.invalid textarea { border-color:var(--red); background:var(--red-bg); }
+.err { color:var(--red); font-size:12px; min-height:0; margin:0; }
+.hint { font-size:11px; color:var(--ink-soft); }
+.form-actions { grid-column:1 / -1; display:flex; justify-content:flex-end; gap:var(--sp-2); }
+@media (max-width:560px) { form { grid-template-columns:1fr; } }
+
+/* ===== Toasts ===== */
+.toasts { position:fixed; right:var(--sp-4); bottom:var(--sp-4); display:flex; flex-direction:column; gap:var(--sp-2); z-index:50; max-width:min(380px, 92vw); }
+.toast { padding:10px 14px; border-radius:6px; color:#fff; background:var(--blue-900); box-shadow:0 4px 14px rgba(0,0,0,.3); font-weight:600; }
+.toast.success { background:var(--green); }
+.toast.warning { background:var(--amber); color:#1d1200; }
+.sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+</style>
+</head>
+<body>
+
+<!-- ===== Header with live summary ===== -->
+<header class="app-header">
+  <h1 class="wordmark">IT PMO<span>Project Board · Demo</span></h1>
+  <ul class="summary" id="summary" aria-label="Board summary"></ul>
+  <button type="button" class="btn btn-primary" id="openAdd">+ Add Task</button>
+</header>
+
+<!-- ===== Filter bar ===== -->
+<section class="filters" aria-label="Filters">
+  <label for="fProject">Project
+    <select id="fProject"><option value="">All projects</option></select>
+  </label>
+  <label for="fAssignee">Assignee contains
+    <input id="fAssignee" type="text" placeholder="e.g. Tan">
+  </label>
+  <label for="fPriority">Priority
+    <select id="fPriority"><option value="">All priorities</option></select>
+  </label>
+  <button type="button" class="btn btn-ghost" id="clearFilters">Clear</button>
+  <p class="note">Demo data lives in memory only – refreshing the page resets the board.</p>
+</section>
+
+<!-- ===== Kanban board (rendered by renderBoard) ===== -->
+<main>
+  <section class="board" id="board" aria-label="Kanban board"></section>
+</main>
+
+<!-- ===== Add Task modal ===== -->
+<dialog id="addDialog" aria-labelledby="addTitle">
+  <div class="modal-head">
+    <h2 id="addTitle">Add Task</h2>
+    <button type="button" id="closeAdd" aria-label="Close add task form">&times;</button>
+  </div>
+  <form id="taskForm" novalidate>
+    <div class="field full">
+      <label for="title">Task Title *</label>
+      <input id="title" name="title" type="text" maxlength="80" aria-describedby="err-title">
+      <p class="err" id="err-title"></p>
+    </div>
+    <div class="field full">
+      <label for="description">Description</label>
+      <textarea id="description" name="description" maxlength="500" aria-describedby="err-description"></textarea>
+      <p class="err" id="err-description"></p>
+    </div>
+    <div class="field">
+      <label for="project">Project / Workstream *</label>
+      <select id="project" name="project"></select>
+    </div>
+    <div class="field">
+      <label for="category">Category *</label>
+      <select id="category" name="category"></select>
+    </div>
+    <div class="field">
+      <label for="assignee">Assignee *</label>
+      <input id="assignee" name="assignee" type="text" maxlength="60" aria-describedby="err-assignee">
+      <p class="err" id="err-assignee"></p>
+    </div>
+    <div class="field">
+      <label for="priority">Priority</label>
+      <select id="priority" name="priority"></select>
+    </div>
+    <div class="field">
+      <label for="dueDate">Due Date *</label>
+      <input id="dueDate" name="dueDate" type="date" aria-describedby="err-dueDate">
+      <p class="err" id="err-dueDate"></p>
+    </div>
+    <div class="field">
+      <label for="status">Status</label>
+      <select id="status" name="status"></select>
+    </div>
+    <div class="form-actions">
+      <button type="button" class="btn btn-ghost" id="cancelAdd">Cancel</button>
+      <button type="submit" class="btn btn-primary" id="submitBtn">Add Task</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Toast region -->
+<div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+<script>
+"use strict";
+
+/* =====================================================================
+   CONFIG
+   FormSubmit requires a ONE-TIME ACTIVATION: the first submission sends a
+   confirmation email to the address below. Notifications are only delivered
+   after the link in that email has been clicked.
+   Swap the placeholder email address here (the only place it is used).
+   ===================================================================== */
+const FORMSUBMIT_ENDPOINT = "https://formsubmit.co/ajax/YOUR_EMAIL@example.com";
+const ID_PREFIX = "UOB-ITPM-";   // task ID format: PREFIX + zero-padded counter
+
+/* ===== Reference data ===== */
+const STATUSES   = ["Backlog", "In Progress", "Blocked", "Done"];
+const PROJECTS   = ["Core Banking Upgrade", "Digital Channels", "Cybersecurity Uplift", "Data & Analytics", "Infrastructure & Cloud", "Vendor Management"];
+const CATEGORIES = ["Application Development", "Infrastructure", "Cybersecurity", "Data", "Compliance", "Vendor"];
+const PRIORITIES = ["Critical", "High", "Medium", "Low"];
+
+/* ===== Helpers: dates ===== */
+function pad2(n) { return String(n).padStart(2, "0"); }
+function isoDate(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+function todayISO() { return isoDate(new Date()); }
+function offsetDate(days) { const d = new Date(); d.setDate(d.getDate() + days); return isoDate(d); }
+
+/* ===== State: single source of truth (memory only, no storage APIs) ===== */
+const state = {
+  tasks: [],
+  filters: { project: "", assignee: "", priority: "" },
+  ui: { movingId: null, deletingId: null, focus: null },
+  counter: 1000
+};
+
+/* ===== Seed data ===== */
+function nextId() { state.counter += 1; return ID_PREFIX + String(state.counter).padStart(4, "0"); }
+
+function seedTasks() {
+  const seed = [
+    ["Migrate FX pricing service to AWS", "Lift-and-shift of the FX pricing engine with parallel run.", "Infrastructure & Cloud", "Infrastructure", "Wei Ling Tan", "High", 14, "In Progress"],
+    ["Patch CVE-2025-XXXX on branch teller VDI", "Apply vendor patch across branch teller virtual desktops.", "Cybersecurity Uplift", "Cybersecurity", "Arjun Menon", "Critical", -2, "In Progress"],
+    ["UAT sign-off for mobile onboarding release 4.2", "Collect business sign-off for release 4.2.", "Digital Channels", "Application Development", "Priya Nair", "High", 5, "Blocked"],
+    ["Renew core ledger vendor support contract", "Awaiting legal review of revised SLA terms.", "Vendor Management", "Vendor", "Marcus Lee", "Medium", 30, "Backlog"],
+    ["Build regulatory reporting data mart", "Consolidate source feeds for quarterly regulatory returns.", "Data & Analytics", "Data", "Sofia Rahman", "Medium", 45, "Backlog"],
+    ["Core banking upgrade – SIT cycle 2", "System integration testing for the v12 upgrade.", "Core Banking Upgrade", "Application Development", "Daniel Ong", "High", -5, "Blocked"],
+    ["Quarterly access recertification", "Complete privileged access review for production systems.", "Cybersecurity Uplift", "Compliance", "Hannah Koh", "Low", 21, "Backlog"],
+    ["Decommission legacy SFTP gateway", "Retired after all partners moved to the API gateway.", "Infrastructure & Cloud", "Infrastructure", "Wei Ling Tan", "Low", -10, "Done"]
+  ];
+  state.tasks = seed.map(function (s) {
+    return { id: nextId(), title: s[0], description: s[1], project: s[2], category: s[3], assignee: s[4], priority: s[5], dueDate: offsetDate(s[6]), status: s[7] };
+  });
+}
+
+/* ===== Security: escape all user strings before HTML insertion ===== */
+function escapeHtml(value) {
+  return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+
+/* ===== Derived data ===== */
+function isOverdue(task) { return task.status !== "Done" && task.dueDate < todayISO(); }
+
+// Returns the tasks that pass the current filters.
+function applyFilters() {
+  const f = state.filters;
+  const q = f.assignee.trim().toLowerCase();
+  return state.tasks.filter(function (t) {
+    return (!f.project || t.project === f.project) &&
+           (!f.priority || t.priority === f.priority) &&
+           (!q || t.assignee.toLowerCase().indexOf(q) !== -1);
+  });
+}
+
+function formatDate(iso) {
+  const p = iso.split("-");
+  const d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  return d.toLocaleDateString(undefined, { day: "2-digit", month: "short", year: "numeric" });
+}
+
+/* ===== Rendering ===== */
+function renderSummary() {
+  const li = [];
+  li.push("<li><b>" + state.tasks.length + "</b>Total</li>");
+  STATUSES.forEach(function (s) {
+    li.push("<li><b>" + state.tasks.filter(function (t) { return t.status === s; }).length + "</b>" + escapeHtml(s) + "</li>");
+  });
+  const od = state.tasks.filter(isOverdue).length;
+  li.push('<li class="' + (od ? "warn" : "") + '"><b>' + od + "</b>Overdue</li>");
+  document.getElementById("summary").innerHTML = li.join("");
+}
+
+function renderCard(task) {
+  const pr = task.priority.toLowerCase();
+  const moving = state.ui.movingId === task.id;
+  const deleting = state.ui.deletingId === task.id;
+  const id = escapeHtml(task.id);
+
+  let actions;
+  if (deleting) {
+    actions = '<span class="confirm" role="group" aria-label="Confirm delete">Delete?' +
+      '<button type="button" class="btn btn-danger" data-act="delete-yes" data-id="' + id + '">Yes</button>' +
+      '<button type="button" class="btn btn-ghost" data-act="delete-no" data-id="' + id + '">No</button></span>';
+  } else if (moving) {
+    const opts = STATUSES.filter(function (s) { return s !== task.status; }).map(function (s) {
+      return '<option value="' + escapeHtml(s) + '">' + escapeHtml(s) + "</option>";
+    }).join("");
+    actions = '<label class="sr-only" for="mv-' + id + '">Move ' + id + " to column</label>" +
+      '<select class="move-select" id="mv-' + id + '" data-act="move-pick" data-id="' + id + '">' +
+      '<option value="">Move to…</option>' + opts + "</select>" +
+      '<button type="button" class="btn btn-ghost" data-act="move-cancel" data-id="' + id + '">Cancel</button>';
+  } else {
+    actions = '<button type="button" class="btn btn-ghost" data-act="move-open" data-id="' + id + '" data-focus="move-' + id + '">Move ▸</button>';
+  }
+
+  return '<article class="card p-' + pr + '" draggable="true" data-id="' + id + '" title="' + escapeHtml(task.description) + '">' +
+    '<div class="card-top"><span class="card-id">' + id + "</span>" +
+    '<button type="button" class="del" data-act="delete-open" data-id="' + id + '" aria-label="Delete task ' + id + '">&times;</button></div>' +
+    '<h3 class="card-title">' + escapeHtml(task.title) + "</h3>" +
+    '<p class="card-meta">' + escapeHtml(task.project) + "</p>" +
+    '<p class="card-meta">👤 ' + escapeHtml(task.assignee) + " · 📅 " + escapeHtml(formatDate(task.dueDate)) + "</p>" +
+    '<div class="row"><span class="pill pill-' + pr + '">' + escapeHtml(task.priority) + "</span>" +
+    '<span class="tag">' + escapeHtml(task.category) + "</span>" +
+    (isOverdue(task) ? '<span class="overdue">Overdue</span>' : "") + "</div>" +
+    '<div class="card-actions">' + actions + "</div></article>";
+}
+
+// The only place card/column DOM is written.
+function renderBoard() {
+  const visible = applyFilters();
+  const html = STATUSES.map(function (status) {
+    const list = visible.filter(function (t) { return t.status === status; });
+    return '<section class="column" data-status="' + escapeHtml(status) + '" aria-label="' + escapeHtml(status) + ' column">' +
+      '<div class="column-head"><h2>' + escapeHtml(status) + '</h2><span class="badge" aria-label="' + list.length + ' tasks">' + list.length + "</span></div>" +
+      '<div class="cards">' + (list.length ? list.map(renderCard).join("") : '<p class="empty">No tasks</p>') + "</div></section>";
+  }).join("");
+  document.getElementById("board").innerHTML = html;
+  renderSummary();
+
+  // Restore keyboard focus after re-render
+  const f = state.ui.focus;
+  state.ui.focus = null;
+  if (f) {
+    const el = document.querySelector('[data-id="' + f.id + '"][data-act="' + f.act + '"]');
+    if (el) el.focus();
+  }
+}
+
+/* ===== Actions ===== */
+function moveTask(id, newStatus) {
+  const t = state.tasks.find(function (x) { return x.id === id; });
+  if (!t || STATUSES.indexOf(newStatus) === -1) return;
+  t.status = newStatus;
+  state.ui.movingId = null;
+  renderBoard();
+}
+
+function deleteTask(id) {
+  state.tasks = state.tasks.filter(function (t) { return t.id !== id; });
+  state.ui.deletingId = null;
+  renderBoard();
+  showToast("Task " + id + " deleted.", "info");
+}
+
+// Optimistic: add to board first, then notify in parallel.
+function addTask(data) {
+  const task = {
+    id: nextId(), title: data.title, description: data.description, project: data.project,
+    category: data.category, assignee: data.assignee, priority: data.priority, dueDate: data.dueDate, status: data.status
+  };
+  state.tasks.push(task);
+  renderBoard();
+  return task;
+}
+
+/* ===== FormSubmit notification ===== */
+async function notifyNewTask(task) {
+  const res = await fetch(FORMSUBMIT_ENDPOINT, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({
+      _subject: "[IT PMO] New task " + task.id + ": " + task.title,
+      _template: "table",
+      _captcha: "false",
+      "Task ID": task.id,
+      Title: task.title,
+      Description: task.description,
+      Project: task.project,
+      Category: task.category,
+      Assignee: task.assignee,
+      Priority: task.priority,
+      "Due Date": task.dueDate,
+      Status: task.status,
+      "Submitted At": new Date().toISOString()
+    })
+  });
+  if (!res.ok) throw new Error("FormSubmit failed: " + res.status);
+  return res.json();
+}
+
+/* ===== Toasts ===== */
+function showToast(message, kind) {
+  const el = document.createElement("div");
+  el.className = "toast " + (kind || "info");
+  el.textContent = message;
+  document.getElementById("toasts").appendChild(el);
+  setTimeout(function () { el.remove(); }, 5000);
+}
+
+/* ===== Form: validation + submit ===== */
+function byId(id) { return document.getElementById(id); }
+const form = byId("taskForm");
+
+function setError(field, msg) {
+  const input = document.getElementById(field);
+  const err = document.getElementById("err-" + field);
+  if (!err) return;
+  err.textContent = msg || "";
+  input.parentElement.classList.toggle("invalid", !!msg);
+  input.setAttribute("aria-invalid", msg ? "true" : "false");
+}
+
+function readForm() {
+  return {
+    title: byId("title").value.trim(), description: byId("description").value.trim(), project: byId("project").value,
+    category: byId("category").value, assignee: byId("assignee").value.trim(), priority: byId("priority").value,
+    dueDate: byId("dueDate").value, status: byId("status").value
+  };
+}
+
+function validate(d) {
+  const errors = {};
+  if (!d.title) errors.title = "Task title is required.";
+  else if (d.title.length > 80) errors.title = "Title must be 80 characters or fewer.";
+  if (d.description.length > 500) errors.description = "Description must be 500 characters or fewer.";
+  if (!d.assignee) errors.assignee = "Assignee is required.";
+  if (!d.dueDate) errors.dueDate = "Due date is required.";
+  else if (d.dueDate < todayISO()) errors.dueDate = "Due date cannot be in the past.";
+  return errors;
+}
+
+async function handleSubmit(ev) {
+  ev.preventDefault();
+  const data = readForm();
+  const errors = validate(data);
+  ["title", "description", "assignee", "dueDate"].forEach(function (f) { setError(f, errors[f]); });
+  const firstBad = Object.keys(errors)[0];
+  if (firstBad) { document.getElementById(firstBad).focus(); return; }
+
+  const btn = document.getElementById("submitBtn");
+  btn.disabled = true;
+  btn.textContent = "Sending…";
+
+  const task = addTask(data);            // optimistic UI
+  closeDialog();
+  resetForm();
+  showToast("Task " + task.id + " added.", "success");
+
+  try {
+    await notifyNewTask(task);           // failure must never break the board
+  } catch (e) {
+    showToast("Card added locally — email notification failed", "warning");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Add Task";
+  }
+}
+
+function resetForm() {
+  form.reset();
+  byId("priority").value = "Medium";
+  byId("status").value = "Backlog";
+  byId("dueDate").min = todayISO();
+  ["title", "description", "assignee", "dueDate"].forEach(function (f) { setError(f, ""); });
+}
+
+/* ===== Dialog helpers ===== */
+const dialog = document.getElementById("addDialog");
+function openDialog() { byId("dueDate").min = todayISO(); dialog.showModal(); byId("title").focus(); }
+function closeDialog() { if (dialog.open) dialog.close(); }
+
+/* ===== Setup & event wiring ===== */
+function fillSelect(el, values, withDefault) {
+  const first = withDefault ? el.innerHTML : "";
+  el.innerHTML = first + values.map(function (v) { return '<option value="' + escapeHtml(v) + '">' + escapeHtml(v) + "</option>"; }).join("");
+}
+
+function init() {
+  fillSelect(document.getElementById("project"), PROJECTS);
+  fillSelect(document.getElementById("category"), CATEGORIES);
+  fillSelect(document.getElementById("priority"), PRIORITIES);
+  fillSelect(document.getElementById("status"), STATUSES);
+  fillSelect(document.getElementById("fProject"), PROJECTS, true);
+  fillSelect(document.getElementById("fPriority"), PRIORITIES, true);
+  resetForm();
+  seedTasks();
+  renderBoard();
+
+  document.getElementById("openAdd").addEventListener("click", openDialog);
+  document.getElementById("closeAdd").addEventListener("click", closeDialog);
+  document.getElementById("cancelAdd").addEventListener("click", closeDialog);
+  form.addEventListener("submit", handleSubmit);
+
+  // Filters
+  function syncFilters() {
+    state.filters.project = document.getElementById("fProject").value;
+    state.filters.priority = document.getElementById("fPriority").value;
+    state.filters.assignee = document.getElementById("fAssignee").value;
+    renderBoard();
+  }
+  ["fProject", "fPriority"].forEach(function (id) { document.getElementById(id).addEventListener("change", syncFilters); });
+  document.getElementById("fAssignee").addEventListener("input", syncFilters);
+  document.getElementById("clearFilters").addEventListener("click", function () {
+    document.getElementById("fProject").value = "";
+    document.getElementById("fPriority").value = "";
+    document.getElementById("fAssignee").value = "";
+    syncFilters();
+  });
+
+  const board = document.getElementById("board");
+
+  // Card buttons (delegated)
+  board.addEventListener("click", function (ev) {
+    const btn = ev.target.closest("[data-act]");
+    if (!btn || btn.tagName === "SELECT") return;
+    const id = btn.dataset.id, act = btn.dataset.act;
+    if (act === "move-open")        { state.ui.movingId = id; state.ui.deletingId = null; state.ui.focus = { id: id, act: "move-pick" }; }
+    else if (act === "move-cancel") { state.ui.movingId = null; state.ui.focus = { id: id, act: "move-open" }; }
+    else if (act === "delete-open") { state.ui.deletingId = id; state.ui.movingId = null; state.ui.focus = { id: id, act: "delete-no" }; }
+    else if (act === "delete-no")   { state.ui.deletingId = null; state.ui.focus = { id: id, act: "delete-open" }; }
+    else if (act === "delete-yes")  { deleteTask(id); return; }
+    renderBoard();
+  });
+  board.addEventListener("change", function (ev) {
+    const sel = ev.target.closest('select[data-act="move-pick"]');
+    if (sel && sel.value) moveTask(sel.dataset.id, sel.value);
+  });
+
+  // Drag and drop (native HTML5)
+  board.addEventListener("dragstart", function (ev) {
+    const card = ev.target.closest(".card");
+    if (!card) return;
+    ev.dataTransfer.setData("text/plain", card.dataset.id);
+    ev.dataTransfer.effectAllowed = "move";
+    card.classList.add("dragging");
+  });
+  board.addEventListener("dragend", function () {
+    board.querySelectorAll(".dragging, .drop-target").forEach(function (el) { el.classList.remove("dragging", "drop-target"); });
+  });
+  board.addEventListener("dragover", function (ev) {
+    const col = ev.target.closest(".column");
+    if (!col) return;
+    ev.preventDefault();
+    ev.dataTransfer.dropEffect = "move";
+    board.querySelectorAll(".drop-target").forEach(function (el) { if (el !== col) el.classList.remove("drop-target"); });
+    col.classList.add("drop-target");
+  });
+  board.addEventListener("dragleave", function (ev) {
+    const col = ev.target.closest(".column");
+    if (col && !col.contains(ev.relatedTarget)) col.classList.remove("drop-target");
+  });
+  board.addEventListener("drop", function (ev) {
+    const col = ev.target.closest(".column");
+    if (!col) return;
+    ev.preventDefault();
+    const id = ev.dataTransfer.getData("text/plain");
+    moveTask(id, col.dataset.status);
+  });
+}
+
+init();
+</script>
+</body>
+</html>
