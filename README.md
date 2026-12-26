@@ -17,6 +17,7 @@ A single-page Kanban board for tracking IT projects, built as a demo for a **fic
 - Move cards by drag and drop, or with the keyboard "Move ▸" control.
 - Inline "Delete? Yes/No" confirmation.
 - Add Task form with client-side validation and inline errors.
+- **Immersive neon UI throughout:** a dark, retro-futuristic theme (neon cyan, magenta, purple, lime and amber) shared by the dashboard, board, cards, modal and toasts. Each column has its own glow colour, and cards glow in their priority colour.
 - **Mission-control dashboard:** an immersive, gaming-style HUD (neon on dark) above the board. It has a completion ring and six big KPI boxes (Total, Backlog, In progress, Blocked, Done, Overdue) that count up and update live as cards move, plus two tabs: **Timeline** (tasks by due date with a TODAY marker and overdue highlights) and **Status** (status mix, open tasks by priority, project progress).
 - Filter by project, assignee or priority.
 - Eight seed tasks, with due dates relative to today.
