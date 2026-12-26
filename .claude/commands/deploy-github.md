@@ -21,7 +21,7 @@ Everything pushed to a public repo and published on Pages is world-readable, inc
 - API keys, tokens, passwords, private keys and `.env` files. Search for patterns such as `api[_-]?key`, `secret`, `token`, `password`, `BEGIN .* PRIVATE KEY`, `AKIA`, `ghp_`, `sk-`.
 - Local paths or machine names (`C:\Users\...`), internal URLs, and IP addresses.
 - Real bank branding or trademarks. The spec requires a neutral "IT PMO" wordmark and no real logo.
-- Files that shouldn't be published: `.claude/settings.local.json`, scratch/test copies, profile folders, `node_modules/`.
+- Files that shouldn't be published: `.claude/settings.local.json`, scratch/test copies, profile folders, `node_modules/`, and private documents such as `.docx`/`.pdf` files (assessments, contracts). Make sure these are in `.gitignore` before any `git add -A`.
 - Git history: run `git log -p` (or `git log --all --format=%ae`) and check committed author emails. If a personal email is in history, tell the user before pushing, since the fix means rewriting history.
 
 If anything is found, list each finding with file and line, fix what's safe (e.g. add to `.gitignore`), and ask the user about the rest. Do not continue past a failed scan.
@@ -60,6 +60,18 @@ Enable Pages with the workflow as the source:
 
 Commit and push the workflow, then watch the run with `gh run watch`. If it fails, read the logs with `gh run view --log-failed`, fix the cause, and push again. When it succeeds, fetch the live URL with `gh api repos/OWNER/REPO/pages --jq .html_url` and open it or fetch it to confirm it loads.
 
+## 4b. Screenshot the live site and add it to the README
+
+Once the Pages URL loads, capture evidence of the deployed site:
+
+- Use the Playwright MCP tools (`browser_navigate`, then `browser_take_screenshot` with full-page enabled) on the live Pages URL, at a 1280px-wide desktop viewport. If the Playwright MCP tools aren't loaded in this session, run Playwright directly (`playwright` from npm, installed in the scratchpad folder, using `channel: "msedge"` or `"chrome"`) and tell the user you did.
+- Wait for the page content to render before capturing (e.g. for the first `.card`), and capture a fresh load so no test data appears.
+- Save it as `docs/screenshot.png` in the repo.
+- Look at the image to check it shows the real content, not an error page or blank screen.
+- Embed it in `README.md` under the live-site link, with alt text and a one-line caption: `![Screenshot of the deployed site](docs/screenshot.png)`.
+- Commit `docs/screenshot.png` and the README change, push, and let the workflow redeploy.
+- The screenshot is public, so check it contains no personal data or real email addresses before committing.
+
 ## 5. About section: description, tags, homepage
 
 Use `gh repo edit OWNER/REPO` to set:
@@ -72,4 +84,4 @@ Then verify with `gh repo view OWNER/REPO --json description,homepageUrl,reposit
 
 ## 6. Final report
 
-Give the user: the repo URL, the live Pages URL, the workflow status, the scan result (what was checked and anything left for them to decide), and anything not done. Say plainly if a step failed or was skipped.
+Give the user: the repo URL, the live Pages URL, the screenshot path (`docs/screenshot.png`), the workflow status, the scan result (what was checked and anything left for them to decide), and anything not done. Say plainly if a step failed or was skipped.

@@ -6,6 +6,10 @@ A single-page Kanban board for tracking IT projects, built as a demo for a **fic
 
 **Live site:** https://twinkle-capote-251128.github.io/kanban20/
 
+![Screenshot of the deployed IT PMO Project Board](docs/screenshot.png)
+
+*Screenshot of the live site, captured with Playwright.*
+
 ## Features
 
 - Four columns: Backlog, In Progress, Blocked and Done, each with a count badge. They sit side by side on desktop and stack below 768px.
