@@ -15,6 +15,16 @@ A single-page IT Project Management Kanban board for a fictitious bank's interna
 - Don't use UOB's real logo or trademarks, and don't imitate any official UOB system. Keep the neutral "IT PMO" text wordmark and the blue palette. Task IDs use `UOB-ITPM-####`.
 - Style rules: CSS custom properties, no `!important`, semantic HTML, a label on every input, visible focus rings, `aria-live="polite"` on the toast region. Use no `alert()`/`confirm()`: validation errors are inline and delete confirmation is an inline "Delete? Yes/No".
 
+## Mission-control dashboard (immersive gaming HUD)
+
+Between the header and the filter bar sits a dark neon "mission control" section (`.hud`): a completion ring, six big animated KPI boxes (Total, Backlog, In progress, Blocked, Done, Overdue), and two tabs (Timeline, Status). Only this section uses the neon-on-dark look (`--neon-*` tokens scoped to `.hud`); the board, filters, cards and form keep the blue corporate style. The user explicitly wants it that way, so don't restyle the rest of the app.
+
+- `buildDashboard()` creates the static tile/bar markup once in `init()`. `renderDashboard()` (called from `renderBoard()`) only updates values, so CSS transitions on bars and the ring survive re-renders. `renderSummary()` = KPIs and ring (numbers animate via `animateNumber()`), `renderTimeline()` = tasks sorted by due date with a TODAY marker, `renderStatus()` = status mix, open tasks per priority, and per-project progress.
+- The timeline list is rebuilt with `innerHTML`, and task text is user-controlled, so every value must go through `escapeHtml()`. The tiles and bars contain no task data.
+- Tabs use the WAI-ARIA pattern (`initHudTabs`/`selectHudTab`, arrows/Home/End). Re-adding `.in` to a panel replays the bar animation.
+- Motion lives in `@media (prefers-reduced-motion: no-preference)`, and `REDUCED_MOTION` makes `animateNumber()` set the final value at once.
+- A "NEON//VAULT" gaming landing-page experiment was tried and rejected because it replaced the whole site. Don't redo that.
+
 ## Architecture
 
 All state lives in one object, `state = {tasks, filters, ui, counter}`. `ui` holds transient interaction state (`movingId`, `deletingId`, `focus`).

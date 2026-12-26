@@ -26,16 +26,94 @@ button { cursor:pointer; }
 .app-header { background:var(--blue-900); color:#fff; padding:var(--sp-3) var(--sp-5); display:flex; flex-wrap:wrap; gap:var(--sp-4); align-items:center; justify-content:space-between; }
 .wordmark { font-size:20px; font-weight:700; letter-spacing:.08em; margin:0; }
 .wordmark span { font-weight:400; opacity:.8; letter-spacing:normal; font-size:14px; margin-left:var(--sp-2); }
-.summary { display:flex; flex-wrap:wrap; gap:var(--sp-2); list-style:none; margin:0; padding:0; }
-.summary li { background:rgba(255,255,255,.12); border-radius:var(--radius); padding:var(--sp-1) var(--sp-3); font-size:13px; }
-.summary b { font-size:16px; margin-right:var(--sp-1); }
-.summary .warn { background:var(--red); }
 .btn { border:1px solid transparent; border-radius:6px; padding:8px 14px; font-weight:600; }
 .btn-primary { background:var(--blue-600); color:#fff; }
 .btn-primary:hover { background:var(--blue-700); }
 .btn-primary:disabled { opacity:.65; cursor:wait; }
 .btn-ghost { background:#fff; border-color:var(--line); color:var(--ink); }
 .app-header .btn-primary { background:#fff; color:var(--blue-900); }
+
+/* ===== Mission-control dashboard (immersive gaming HUD: neon on dark) ===== */
+.hud { --neon-bg:#07061a; --neon-panel:#100d33; --neon-line:#2d2878; --neon-ink:#eaf0ff; --neon-soft:#a9aee0;
+  --neon-cyan:#00f0ff; --neon-magenta:#ff2bd6; --neon-purple:#8a5cff; --neon-lime:#b6ff3b; --neon-amber:#ffb020; --neon-red:#ff4d6d;
+  position:relative; overflow:hidden; color:var(--neon-ink); padding:var(--sp-5);
+  background:radial-gradient(900px 340px at 85% -20%, rgba(138,92,255,.32), transparent 65%), radial-gradient(700px 300px at 0% 110%, rgba(255,43,214,.16), transparent 65%), var(--neon-bg);
+  border-bottom:2px solid var(--neon-cyan); box-shadow:0 6px 28px rgba(0,240,255,.25); }
+.hud::before { content:""; position:absolute; inset:0; pointer-events:none; opacity:.35;
+  background-image:linear-gradient(rgba(0,240,255,.10) 1px, transparent 1px), linear-gradient(90deg, rgba(0,240,255,.10) 1px, transparent 1px); background-size:44px 44px;
+  -webkit-mask-image:linear-gradient(to bottom, #000, transparent 90%); mask-image:linear-gradient(to bottom, #000, transparent 90%); }
+.hud-inner { position:relative; max-width:1280px; margin:0 auto; }
+.hud-head { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:var(--sp-2); margin-bottom:var(--sp-4); }
+.hud-head h2 { margin:0; font-size:15px; letter-spacing:.28em; text-transform:uppercase; color:var(--neon-cyan); text-shadow:0 0 12px rgba(0,240,255,.8); }
+.hud-sub { font:12px ui-monospace,"Cascadia Mono",Consolas,monospace; color:var(--neon-soft); letter-spacing:.08em; }
+.kpi-grid { display:grid; grid-template-columns:1.1fr repeat(3,1fr); gap:var(--sp-3); }
+.kpi, .ring-tile { position:relative; min-width:0; padding:var(--sp-4); border-radius:12px; background:linear-gradient(160deg, var(--neon-panel), #0a0826); border:1px solid var(--neon-line); }
+.kpi::before, .ring-tile::before { content:""; position:absolute; left:0; right:0; top:0; height:3px; border-radius:12px 12px 0 0; background:var(--c,var(--neon-cyan)); box-shadow:0 0 14px var(--c,var(--neon-cyan)); }
+.kpi::after, .ring-tile::after { content:""; position:absolute; right:8px; bottom:8px; width:14px; height:14px; border-right:2px solid var(--c,var(--neon-cyan)); border-bottom:2px solid var(--c,var(--neon-cyan)); opacity:.7; }
+.kpi-label { display:block; font:700 11px ui-monospace,"Cascadia Mono",Consolas,monospace; letter-spacing:.2em; text-transform:uppercase; color:var(--neon-soft); }
+.kpi-num { display:block; margin:var(--sp-2) 0 var(--sp-1); font-size:clamp(40px,5vw,62px); font-weight:900; line-height:1; letter-spacing:.02em; font-variant-numeric:tabular-nums; color:var(--c,var(--neon-cyan)); text-shadow:0 0 20px var(--c,var(--neon-cyan)); }
+.kpi-foot { display:block; font:12px ui-monospace,"Cascadia Mono",Consolas,monospace; color:var(--neon-soft); }
+.meter { height:6px; border-radius:99px; background:rgba(255,255,255,.09); overflow:hidden; margin-top:var(--sp-3); }
+.meter i { display:block; height:100%; width:var(--p,0%); border-radius:99px; background:linear-gradient(90deg, var(--c,var(--neon-cyan)), var(--neon-magenta)); box-shadow:0 0 10px var(--c,var(--neon-cyan)); transition:width .9s cubic-bezier(.2,.8,.2,1); }
+.kpi.alert { border-color:var(--neon-red); box-shadow:0 0 22px rgba(255,77,109,.35), inset 0 0 24px rgba(255,77,109,.12); }
+.ring-tile { grid-row:span 2; display:grid; place-items:center; text-align:center; --c:var(--neon-lime); }
+.ring { position:relative; width:min(190px,100%); aspect-ratio:1; margin:var(--sp-2) auto; }
+.ring svg { width:100%; height:100%; transform:rotate(-90deg); overflow:visible; }
+.ring circle { fill:none; stroke-width:12; }
+.ring .trk { stroke:rgba(255,255,255,.09); }
+.ring .val { stroke:var(--neon-lime); stroke-linecap:round; stroke-dasharray:402.12; stroke-dashoffset:402.12; transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1); filter:drop-shadow(0 0 7px var(--neon-lime)); }
+.ring-txt { position:absolute; inset:0; display:grid; place-content:center; text-align:center; }
+.ring-txt b { font-size:clamp(34px,4vw,46px); font-weight:900; color:var(--neon-lime); text-shadow:0 0 18px var(--neon-lime); line-height:1; font-variant-numeric:tabular-nums; }
+.ring-txt small { font:700 10px ui-monospace,Consolas,monospace; letter-spacing:.2em; color:var(--neon-soft); margin-top:4px; }
+
+.hud-tabs { margin-top:var(--sp-4); border:1px solid var(--neon-line); border-radius:12px; background:rgba(16,13,51,.75); }
+.hud-tabs [role=tablist] { display:flex; gap:var(--sp-1); border-bottom:1px solid var(--neon-line); padding:0 var(--sp-3); }
+.hud-tabs [role=tab] { min-height:44px; padding:0 var(--sp-4); border:0; border-bottom:3px solid transparent; background:transparent; color:var(--neon-soft); font-weight:800; font-size:12px; letter-spacing:.18em; text-transform:uppercase; }
+.hud-tabs [role=tab]:hover { color:var(--neon-ink); }
+.hud-tabs [role=tab][aria-selected=true] { color:var(--neon-cyan); border-bottom-color:var(--neon-cyan); text-shadow:0 0 10px rgba(0,240,255,.8); }
+.hud-panel { padding:var(--sp-4); }
+.hud-panel[hidden] { display:none; }
+
+.tl { list-style:none; margin:0; padding:0 var(--sp-2) 0 var(--sp-5); position:relative; max-height:300px; overflow-y:auto; display:grid; gap:var(--sp-3); scrollbar-width:thin; scrollbar-color:var(--neon-purple) transparent; }
+.tl::before { content:""; position:absolute; left:7px; top:4px; bottom:4px; width:3px; border-radius:3px; background:linear-gradient(var(--neon-cyan), var(--neon-magenta), var(--neon-purple)); }
+.tl-item { position:relative; min-width:0; }
+.tl-item::before { content:""; position:absolute; left:calc(-1 * var(--sp-5) + 1px); top:3px; width:15px; height:15px; border-radius:50%; background:var(--neon-bg); border:3px solid var(--c,var(--neon-cyan)); box-shadow:0 0 10px var(--c,var(--neon-cyan)); }
+.tl-item.done { opacity:.82; --c:var(--neon-soft); }
+.tl-item.late { --c:var(--neon-red); }
+.tl-when { font:700 11px ui-monospace,Consolas,monospace; letter-spacing:.14em; text-transform:uppercase; color:var(--c,var(--neon-soft)); }
+.tl-title { font-weight:700; margin:2px 0; overflow-wrap:anywhere; }
+.tl-meta { font-size:12px; color:var(--neon-soft); display:flex; flex-wrap:wrap; gap:var(--sp-2); align-items:center; }
+.tl-pill { font:700 10px ui-monospace,Consolas,monospace; letter-spacing:.1em; text-transform:uppercase; padding:2px 8px; border-radius:99px; border:1px solid var(--neon-line); color:var(--neon-ink); }
+.tl-today { list-style:none; position:relative; font:800 11px ui-monospace,Consolas,monospace; letter-spacing:.3em; color:var(--neon-lime); text-shadow:0 0 10px var(--neon-lime); display:flex; align-items:center; gap:var(--sp-3); }
+.tl-today::after { content:""; flex:1; border-top:2px dashed var(--neon-lime); opacity:.7; }
+
+.stat-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:var(--sp-5); }
+.stat-grid h3 { margin:0 0 var(--sp-3); font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--neon-cyan); }
+.mix { display:flex; height:22px; border-radius:99px; overflow:hidden; background:rgba(255,255,255,.07); gap:2px; }
+.mix span { flex:var(--n,0) 1 0; min-width:0; background:var(--c); box-shadow:0 0 10px var(--c); transition:flex-grow .9s cubic-bezier(.2,.8,.2,1); }
+.legend { list-style:none; margin:var(--sp-3) 0 0; padding:0; display:grid; gap:6px; font-size:13px; }
+.legend li { display:flex; align-items:center; gap:var(--sp-2); }
+.legend i { width:10px; height:10px; border-radius:2px; background:var(--c); box-shadow:0 0 8px var(--c); }
+.legend b { margin-left:auto; font-variant-numeric:tabular-nums; }
+.rows { list-style:none; margin:0; padding:0; display:grid; gap:var(--sp-3); }
+.rows li { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px var(--sp-3); font-size:13px; }
+.rows li span { overflow-wrap:anywhere; }
+.rows li b { font:700 12px ui-monospace,Consolas,monospace; color:var(--neon-soft); }
+.rows .meter { grid-column:1 / -1; margin:0; }
+.hud-panel:not(.in) .meter i { width:0; }
+.hud-panel:not(.in) .mix span { flex-grow:0; }
+
+@media (max-width:980px) { .kpi-grid { grid-template-columns:repeat(2,1fr); } .ring-tile { grid-column:1 / -1; grid-row:auto; } .stat-grid { grid-template-columns:1fr; } }
+@media (max-width:560px) { .hud { padding:var(--sp-4) var(--sp-3); } .kpi { padding:var(--sp-3); } }
+@media (prefers-reduced-motion: no-preference) {
+  .hud::after { content:""; position:absolute; left:0; right:0; height:90px; top:-90px; pointer-events:none; background:linear-gradient(to bottom, transparent, rgba(0,240,255,.10), transparent); animation:scan 6s linear infinite; }
+  .kpi.alert { animation:alertpulse 1.8s ease-in-out infinite; }
+  .hud-panel.in { animation:hudin .45s ease; }
+  .kpi, .ring-tile { animation:hudin .6s ease backwards; }
+  @keyframes scan { to { transform:translateY(520px); } }
+  @keyframes alertpulse { 50% { box-shadow:0 0 34px rgba(255,77,109,.6), inset 0 0 24px rgba(255,77,109,.2); } }
+  @keyframes hudin { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+}
 
 /* ===== Filters ===== */
 .filters { display:flex; flex-wrap:wrap; gap:var(--sp-3); align-items:end; padding:var(--sp-3) var(--sp-5); background:var(--surface); border-bottom:1px solid var(--line); }
@@ -118,9 +196,46 @@ form { padding:var(--sp-4); display:grid; gap:var(--sp-3); grid-template-columns
 <!-- ===== Header with live summary ===== -->
 <header class="app-header">
   <h1 class="wordmark">IT PMO<span>Project Board · Demo</span></h1>
-  <ul class="summary" id="summary" aria-label="Board summary"></ul>
   <button type="button" class="btn btn-primary" id="openAdd">+ Add Task</button>
 </header>
+
+<!-- ===== Mission-control dashboard: KPI boxes + Timeline / Status tabs (live from state) ===== -->
+<section class="hud" aria-labelledby="hudTitle">
+  <div class="hud-inner">
+    <div class="hud-head">
+      <h2 id="hudTitle">Mission control</h2>
+      <span class="hud-sub">Live from the board · demo data</span>
+    </div>
+    <div class="kpi-grid" id="kpis"></div>
+
+    <div class="hud-tabs">
+      <div role="tablist" aria-label="Project views">
+        <button type="button" role="tab" id="hudTabTimeline" aria-controls="hudPanelTimeline" aria-selected="true">Timeline</button>
+        <button type="button" role="tab" id="hudTabStatus" aria-controls="hudPanelStatus" aria-selected="false" tabindex="-1">Status</button>
+      </div>
+      <div role="tabpanel" class="hud-panel" id="hudPanelTimeline" aria-labelledby="hudTabTimeline">
+        <ol class="tl" id="tlList" tabindex="0" aria-label="Tasks by due date"></ol>
+      </div>
+      <div role="tabpanel" class="hud-panel" id="hudPanelStatus" aria-labelledby="hudTabStatus" hidden>
+        <div class="stat-grid">
+          <div>
+            <h3>Status mix</h3>
+            <div class="mix" id="mixBar" role="img" aria-label="Share of tasks by status"></div>
+            <ul class="legend" id="mixLegend"></ul>
+          </div>
+          <div>
+            <h3>Priority load</h3>
+            <ul class="rows" id="prioRows"></ul>
+          </div>
+          <div>
+            <h3>Project progress</h3>
+            <ul class="rows" id="projRows"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 
 <!-- ===== Filter bar ===== -->
 <section class="filters" aria-label="Filters">
@@ -275,15 +390,164 @@ function formatDate(iso) {
 }
 
 /* ===== Rendering ===== */
+/* ----- Mission-control dashboard (KPI boxes, timeline, status) ----- */
+const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const KPI_DEFS = [
+  { key: "total",       label: "Total tasks", color: "--neon-cyan" },
+  { key: "Backlog",     label: "Backlog",     color: "--neon-purple" },
+  { key: "In Progress", label: "In progress", color: "--neon-cyan" },
+  { key: "Blocked",     label: "Blocked",     color: "--neon-amber" },
+  { key: "Done",        label: "Done",        color: "--neon-lime" },
+  { key: "overdue",     label: "Overdue",     color: "--neon-red" }
+];
+const PRIORITY_COLORS = { Critical: "--neon-red", High: "--neon-amber", Medium: "--neon-cyan", Low: "--neon-purple" };
+const STATUS_COLORS = { "Backlog": "--neon-purple", "In Progress": "--neon-cyan", "Blocked": "--neon-amber", "Done": "--neon-lime" };
+
+// Static markup only: no task data is inserted here, so no escaping is needed.
+function buildDashboard() {
+  const ring = '<article class="ring-tile"><span class="kpi-label">Completion</span>' +
+    '<div class="ring" role="img" id="ringImg" aria-label="0 percent of tasks done">' +
+    '<svg viewBox="0 0 160 160" aria-hidden="true"><circle class="trk" cx="80" cy="80" r="64"></circle><circle class="val" id="ringVal" cx="80" cy="80" r="64"></circle></svg>' +
+    '<div class="ring-txt"><b id="ringNum">0%</b><small>DONE</small></div></div>' +
+    '<span class="kpi-foot" id="ringFoot"></span></article>';
+  const tiles = KPI_DEFS.map(function (d) {
+    return '<article class="kpi" data-k="' + d.key + '" style="--c:var(' + d.color + ')"><span class="kpi-label">' + d.label + "</span>" +
+      '<span class="kpi-num" data-v="0">0</span><span class="kpi-foot"></span><div class="meter"><i></i></div></article>';
+  }).join("");
+  document.getElementById("kpis").innerHTML = ring + tiles;
+
+  document.getElementById("mixBar").innerHTML = STATUSES.map(function (s) {
+    return '<span data-s="' + s + '" style="--c:var(' + STATUS_COLORS[s] + ')"></span>';
+  }).join("");
+  document.getElementById("mixLegend").innerHTML = STATUSES.map(function (s) {
+    return '<li data-s="' + s + '" style="--c:var(' + STATUS_COLORS[s] + ')"><i></i>' + s + "<b>0</b></li>";
+  }).join("");
+  document.getElementById("prioRows").innerHTML = PRIORITIES.map(function (p) {
+    return '<li data-p="' + p + '" style="--c:var(' + PRIORITY_COLORS[p] + ')"><span>' + p + "</span><b>0</b><div class=\"meter\"><i></i></div></li>";
+  }).join("");
+  document.getElementById("projRows").innerHTML = PROJECTS.map(function (p) {
+    return '<li data-proj="' + escapeHtml(p) + '" style="--c:var(--neon-lime)"><span>' + escapeHtml(p) + "</span><b>0/0</b><div class=\"meter\"><i></i></div></li>";
+  }).join("");
+}
+
+// Animates a number towards its new value (instant when the visitor prefers reduced motion).
+function animateNumber(el, to) {
+  const from = Number(el.dataset.v) || 0;
+  el.dataset.v = String(to);
+  if (REDUCED_MOTION || from === to) { el.textContent = String(to); return; }
+  const start = performance.now(), dur = 650;
+  function step(now) {
+    const p = Math.min((now - start) / dur, 1), e = 1 - Math.pow(1 - p, 3);
+    el.textContent = String(Math.round(from + (to - from) * e));
+    if (p < 1 && Number(el.dataset.v) === to) requestAnimationFrame(step);
+    else el.textContent = String(Number(el.dataset.v));
+  }
+  requestAnimationFrame(step);
+}
+
 function renderSummary() {
-  const li = [];
-  li.push("<li><b>" + state.tasks.length + "</b>Total</li>");
-  STATUSES.forEach(function (s) {
-    li.push("<li><b>" + state.tasks.filter(function (t) { return t.status === s; }).length + "</b>" + escapeHtml(s) + "</li>");
+  const n = state.tasks.length;
+  const counts = { total: n, overdue: state.tasks.filter(isOverdue).length };
+  STATUSES.forEach(function (s) { counts[s] = state.tasks.filter(function (t) { return t.status === s; }).length; });
+
+  document.querySelectorAll("#kpis .kpi").forEach(function (tile) {
+    const k = tile.dataset.k, v = counts[k], pct = n ? Math.round(v / n * 100) : 0;
+    animateNumber(tile.querySelector(".kpi-num"), v);
+    tile.querySelector(".meter i").style.setProperty("--p", (k === "total" ? 100 : pct) + "%");
+    tile.querySelector(".kpi-foot").textContent = k === "total" ? "on the board" : k === "overdue" ? (v ? "needs attention" : "all clear") : pct + "% of board";
+    tile.classList.toggle("alert", k === "overdue" && v > 0);
+    tile.setAttribute("aria-label", tile.querySelector(".kpi-label").textContent + ": " + v);
   });
-  const od = state.tasks.filter(isOverdue).length;
-  li.push('<li class="' + (od ? "warn" : "") + '"><b>' + od + "</b>Overdue</li>");
-  document.getElementById("summary").innerHTML = li.join("");
+
+  const donePct = n ? Math.round(counts.Done / n * 100) : 0;
+  document.getElementById("ringVal").style.strokeDashoffset = String(402.12 * (1 - donePct / 100));
+  document.getElementById("ringNum").textContent = donePct + "%";
+  document.getElementById("ringImg").setAttribute("aria-label", donePct + " percent of tasks done");
+  document.getElementById("ringFoot").textContent = counts.Done + " of " + n + " tasks complete";
+}
+
+function daysFromToday(iso) {
+  const a = todayISO().split("-"), b = iso.split("-");
+  const da = Date.UTC(+a[0], +a[1] - 1, +a[2]), db = Date.UTC(+b[0], +b[1] - 1, +b[2]);
+  return Math.round((db - da) / 86400000);
+}
+
+function relativeDue(task) {
+  const d = daysFromToday(task.dueDate);
+  if (task.status === "Done") return "Completed";
+  if (d === 0) return "Due today";
+  return d > 0 ? "In " + d + (d === 1 ? " day" : " days") : Math.abs(d) + (d === -1 ? " day" : " days") + " overdue";
+}
+
+// Rebuilt on every render. Task text is user-controlled, so everything goes through escapeHtml().
+function renderTimeline() {
+  const sorted = state.tasks.slice().sort(function (a, b) { return a.dueDate < b.dueDate ? -1 : a.dueDate > b.dueDate ? 1 : 0; });
+  const today = todayISO();
+  let markerDone = false;
+  const out = [];
+  sorted.forEach(function (t) {
+    if (!markerDone && t.dueDate >= today) { out.push('<li class="tl-today" aria-label="Today">TODAY</li>'); markerDone = true; }
+    const cls = "tl-item" + (t.status === "Done" ? " done" : "") + (isOverdue(t) ? " late" : "");
+    out.push('<li class="' + cls + '" style="--c:var(' + (PRIORITY_COLORS[t.priority] || "--neon-cyan") + ')">' +
+      '<div class="tl-when">' + escapeHtml(formatDate(t.dueDate)) + " · " + escapeHtml(relativeDue(t)) + "</div>" +
+      '<div class="tl-title">' + escapeHtml(t.title) + "</div>" +
+      '<div class="tl-meta"><span>' + escapeHtml(t.id) + "</span><span>" + escapeHtml(t.assignee) + '</span><span class="tl-pill">' + escapeHtml(t.status) + '</span><span class="tl-pill">' + escapeHtml(t.priority) + "</span></div></li>");
+  });
+  if (!markerDone && sorted.length) out.push('<li class="tl-today" aria-label="Today">TODAY</li>');
+  document.getElementById("tlList").innerHTML = out.join("") || '<li class="tl-meta">No tasks yet.</li>';
+}
+
+function renderStatus() {
+  const n = state.tasks.length;
+  STATUSES.forEach(function (s) {
+    const c = state.tasks.filter(function (t) { return t.status === s; }).length;
+    document.querySelector('#mixBar [data-s="' + s + '"]').style.setProperty("--n", String(c));
+    const li = document.querySelector('#mixLegend [data-s="' + s + '"]');
+    li.querySelector("b").textContent = c + " (" + (n ? Math.round(c / n * 100) : 0) + "%)";
+  });
+  PRIORITIES.forEach(function (p) {
+    const c = state.tasks.filter(function (t) { return t.priority === p && t.status !== "Done"; }).length;
+    const li = document.querySelector('#prioRows [data-p="' + p + '"]');
+    li.querySelector("b").textContent = c + " open";
+    li.querySelector(".meter i").style.setProperty("--p", (n ? Math.round(c / n * 100) : 0) + "%");
+  });
+  document.querySelectorAll("#projRows [data-proj]").forEach(function (li) {
+    const all = state.tasks.filter(function (t) { return t.project === li.dataset.proj; });
+    const done = all.filter(function (t) { return t.status === "Done"; }).length;
+    li.querySelector("b").textContent = done + "/" + all.length;
+    li.querySelector(".meter i").style.setProperty("--p", (all.length ? Math.round(done / all.length * 100) : 0) + "%");
+  });
+}
+
+function renderDashboard() { renderSummary(); renderTimeline(); renderStatus(); }
+
+// Tabs follow the WAI-ARIA pattern; re-adding .in replays the bar animations.
+function selectHudTab(tab, focus) {
+  document.querySelectorAll(".hud-tabs [role=tab]").forEach(function (t) {
+    const on = t === tab, panel = document.getElementById(t.getAttribute("aria-controls"));
+    t.setAttribute("aria-selected", on ? "true" : "false");
+    t.tabIndex = on ? 0 : -1;
+    panel.hidden = !on;
+    panel.classList.remove("in");
+    if (on) { void panel.offsetWidth; panel.classList.add("in"); }
+  });
+  if (focus) tab.focus();
+}
+
+function initHudTabs() {
+  const tabs = Array.prototype.slice.call(document.querySelectorAll(".hud-tabs [role=tab]"));
+  tabs.forEach(function (t, i) {
+    t.addEventListener("click", function () { selectHudTab(t, false); });
+    t.addEventListener("keydown", function (ev) {
+      let next = null;
+      if (ev.key === "ArrowRight") next = tabs[(i + 1) % tabs.length];
+      else if (ev.key === "ArrowLeft") next = tabs[(i - 1 + tabs.length) % tabs.length];
+      else if (ev.key === "Home") next = tabs[0];
+      else if (ev.key === "End") next = tabs[tabs.length - 1];
+      if (next) { ev.preventDefault(); selectHudTab(next, true); }
+    });
+  });
+  selectHudTab(tabs[0], false);
 }
 
 function renderCard(task) {
@@ -331,7 +595,7 @@ function renderBoard() {
       '<div class="cards">' + (list.length ? list.map(renderCard).join("") : '<p class="empty">No tasks</p>') + "</div></section>";
   }).join("");
   document.getElementById("board").innerHTML = html;
-  renderSummary();
+  renderDashboard();
 
   // Restore keyboard focus after re-render
   const f = state.ui.focus;
@@ -490,6 +754,8 @@ function init() {
   fillSelect(document.getElementById("fPriority"), PRIORITIES, true);
   resetForm();
   seedTasks();
+  buildDashboard();
+  initHudTabs();
   renderBoard();
 
   document.getElementById("openAdd").addEventListener("click", openDialog);
