@@ -8,7 +8,7 @@ A single-page Kanban board for tracking IT projects, built as a demo for a **fic
 
 ![Screenshot of the deployed IT PMO Project Board](docs/screenshot.png)
 
-*Screenshot of the live site, captured with Playwright.*
+*The live site: the neon mission-control dashboard (completion ring, KPI boxes, Timeline and Status tabs) above the Kanban board. Captured with Playwright.*
 
 ## Features
 
