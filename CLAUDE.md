@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A single-page IT Project Management Kanban board for a fictitious bank's internal IT PMO. The whole app is one file: `index.html` (inline CSS and JS). There is no build, lint or test tooling. To run it, open the file in a browser (double-click, no server). Don't add a package.json, bundler or framework.
+A single-page IT Project Management Kanban board for a fictitious bank's internal IT PMO. The whole app is one file: `index.html` (inline CSS and JS). There is no build, lint or test tooling. To run it, open the file in a browser (double-click, no server). Don't add a bundler, framework or dependencies. `package.json` exists only to wrap git commands as npm scripts (`npm run git:status`, `git:add`, `git:commit -- -m "msg"`, `git:push`, `git:pull`); the remote is `origin` on branch `main`.
 
 ## Hard constraints (from the original spec)
 

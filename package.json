@@ -1,0 +1,14 @@
+{
+  "name": "kanban20",
+  "version": "1.0.0",
+  "description": "IT PMO Kanban board (single-file index.html). This package.json only wraps git commands; the app has no dependencies or build step.",
+  "private": true,
+  "scripts": {
+    "git:status": "git status -sb",
+    "git:log": "git log --oneline -10",
+    "git:add": "git add -A",
+    "git:commit": "git commit",
+    "git:push": "git push -u origin main",
+    "git:pull": "git pull origin main"
+  }
+}
